@@ -1,0 +1,117 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { content, type Language } from "../data/content";
+import { nearby, nearbyPath, groupNames, accessNotes, visitOverrides, type NearbyPlace } from "../data/nearby";
+
+interface Props { lang: Language; place: NearbyPlace; }
+const { lang, place } = Astro.props;
+const id = lang === "id";
+const path = nearbyPath(lang, place.slug);
+const alternatePath = nearbyPath(id ? "en" : "id", place.slug);
+const home = id ? "/" : "/en/";
+const index = nearbyPath(lang);
+const title = id ? `${place.name} | Panduan Wisata Tangerang` : `${place.name} | Tangerang Visitor Guide`;
+const { intro, route, tip } = place.body[lang];
+const { hours, admission, practical } = { ...accessNotes[place.access][lang], ...visitOverrides[place.slug]?.[lang] };
+const { review, source, credit } = place.sources;
+const group = groupNames[place.group][lang];
+const otherPlaces = nearby.filter((entry) => entry.group === place.group && entry.slug !== place.slug);
+const format = (value: number) => value.toLocaleString(id ? "id-ID" : "en");
+const date = review && new Intl.DateTimeFormat(id ? "id-ID" : "en-GB", {dateStyle: "long", timeZone: "UTC"}).format(new Date(review.date));
+const faq = id ? [
+  ["Bagaimana cara menuju lokasi?", route],
+  ["Kapan waktu kunjungannya?", hours],
+  ["Bagaimana ketentuan masuknya?", admission],
+  ["Apa yang perlu diperhatikan saat berkunjung?", tip],
+  ["Ke mana setelah dari sini?", `Lanjutkan ke ${otherPlaces[0].name} untuk pemberhentian berikutnya di kawasan ini.`]
+] : [
+  ["How do I get there?", route],
+  ["When can I visit?", hours],
+  ["How does admission work?", admission],
+  ["What should I keep in mind?", tip],
+  ["Where can I go next?", `Continue to ${otherPlaces[0].name} for another stop in the area.`]
+];
+const canonical = new URL(path, Astro.site).href;
+const schema = {
+  "@context": "https://schema.org", "@graph": [
+    { "@type": "TouristAttraction", name: place.name, url: canonical, description: intro, image: new URL(place.photo, Astro.site).href, address: { "@type": "PostalAddress", streetAddress: place.address, addressRegion: "Banten", addressCountry: "ID" }, hasMap: place.map },
+    { "@type": "BreadcrumbList", itemListElement: [
+      [id ? "Beranda" : "Home", home], [id ? "Wisata sekitar" : "Nearby attractions", index], [place.name, path]
+    ].map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: new URL(url, Astro.site).href })) }
+  ]
+};
+---
+
+<BaseLayout lang={lang} title={title} description={intro} path={path} alternatePath={alternatePath} image={place.photo} imageAlt={place.name}>
+  <main class="waterline">
+    <article class="mx-auto max-w-3xl px-4 py-8">
+      <nav aria-label={id ? "Jejak navigasi" : "Breadcrumb"} class="flex flex-wrap gap-3 text-sm text-canal">
+        <a href={home}>{id ? "Beranda" : "Home"}</a>
+        <span aria-hidden="true">›</span>
+        <a href={index}>{id ? "Wisata sekitar" : "Nearby attractions"}</a>
+        <a class="ml-auto" href={alternatePath} hreflang={id ? "en" : "id"} lang={id ? "en" : "id"}>{id ? "English" : "Bahasa Indonesia"}</a>
+      </nav>
+      <header class="py-6">
+        <p class="status mb-3">{group}</p>
+        <h1 class="font-display text-4xl leading-tight text-ink md:text-5xl">{place.name}</h1>
+        <p class="mt-3 text-lg leading-relaxed text-ink/80">{intro}</p>
+        {review && <p class="mt-3 font-bold text-ink">★ {format(review.score)} / 5 · {format(review.count)} {id ? "ulasan" : "reviews"}</p>}
+        <p class="mt-3 text-sm text-ink/75">{hours}</p>
+        <a class="mt-4 inline-block bg-canal px-4 py-3 text-sm font-bold text-white" href={place.map}>{id ? "Buka Google Maps" : "Open Google Maps"} ↗</a>
+      </header>
+
+      <section class="border-y border-canal/15 py-6">
+        <h2 class="font-display text-2xl text-canal">{id ? "Informasi kunjungan" : "Visitor information"}</h2>
+        {place.operator && <p class="mt-3"><strong>{id ? "Pengelola" : "Management"}</strong><br />{place.operator}</p>}
+        <dl class="mt-3 grid gap-y-2 sm:grid-cols-[9rem_1fr]">
+          <dt class="font-bold">{id ? "Alamat" : "Address"}</dt><dd>{place.address}, Banten</dd>
+          <dt class="font-bold">{id ? "Jam kunjungan" : "Opening hours"}</dt><dd>{hours}</dd>
+          <dt class="font-bold">{id ? "Biaya masuk" : "Admission"}</dt><dd>{admission}</dd>
+        </dl>
+        <a class="mt-3 inline-block text-canal underline" href={source}>{id ? "Sumber informasi kunjungan" : "Visitor information source"} ↗</a>
+      </section>
+
+      <figure class="my-6">
+        <img class="max-h-[32rem] w-full rounded-lg bg-skywash object-contain" src={place.photo} alt={place.name} decoding="async" />
+        <figcaption class="photo-credit mt-2">{place.name} · <a href={credit}>{id ? "Sumber foto" : "Photo source"}</a></figcaption>
+      </figure>
+
+      <div class="divide-y divide-canal/15">
+        <section class="py-5">
+          <h2 class="font-display text-2xl text-canal">{id ? "Transportasi dan rute kunjungan" : "Getting there and visiting"}</h2>
+          <ol class="mt-3 list-decimal space-y-2 pl-6">
+            <li>{route}</li>
+            <li>{practical}</li>
+            <li>{id ? "Untuk pemberhentian berikutnya, buka peta dari halaman" : "For your next stop, open the map on the page for"} <a class="text-canal underline" href={nearbyPath(lang, otherPlaces[0].slug)}>{otherPlaces[0].name}</a>.</li>
+          </ol>
+        </section>
+        <section class="py-5">
+          <h2 class="font-display text-2xl text-canal">{id ? "Tips berkunjung" : "Visitor tips"}</h2>
+          <p class="mt-3 leading-relaxed">{tip}</p>
+        </section>
+        <section class="py-5">
+          <h2 class="font-display text-2xl text-canal">{id ? "Ulasan pengunjung" : "Visitor reviews"}</h2>
+          {review && <p class="mt-3">{format(review.score)} / 5 · {format(review.count)} {id ? "ulasan" : "reviews"} · <a class="text-canal underline" href={review.url}>{review.provider}</a> · {id ? "Diakses" : "Accessed"} {date}</p>}
+          <a class="mt-3 inline-block text-canal underline" href={place.map}>{id ? "Lihat ulasan di Google Maps" : "Read visitor reviews on Google Maps"} ↗</a>
+        </section>
+        <section class="py-5">
+          <h2 class="mb-3 font-display text-2xl text-canal">{id ? "Pertanyaan umum" : "Frequently asked questions"}</h2>
+          {faq.map(([question, answer]) => <details class="mb-2 rounded-lg border border-canal/15 bg-white p-3"><summary class="cursor-pointer font-bold">{question}</summary><p class="mt-2 leading-relaxed">{answer}</p></details>)}
+        </section>
+        <section class="py-5">
+          <h2 class="mb-3 font-display text-2xl text-canal">{group}</h2>
+          <ul class="grid gap-3 sm:grid-cols-2">
+            {otherPlaces.map((entry) => <li><a class="block rounded-lg border border-canal/15 bg-white p-3 font-bold text-canal" href={nearbyPath(lang, entry.slug)}>{entry.name}</a></li>)}
+          </ul>
+        </section>
+      </div>
+    </article>
+  </main>
+  <footer class="border-t border-canal/10 px-5 py-8">
+    <div class="mx-auto flex max-w-3xl flex-wrap items-center gap-4 text-sm">
+      <a class="font-display text-xl text-ink" href={home}>Amsterdam Waterpark</a>
+      {["privacy", "terms", "cookies"].map((slug, i) => <a class="text-canal" href={`${home}${slug}/`}>{content[lang].legal[i]}</a>)}
+    </div>
+  </footer>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+</BaseLayout>

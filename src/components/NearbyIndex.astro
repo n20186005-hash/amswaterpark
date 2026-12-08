@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { nearby, nearbyPath, groupNames } from "../data/nearby";
+import type { Language } from "../data/content";
+
+interface Props { lang: Language; }
+const { lang } = Astro.props;
+const id = lang === "id";
+const path = nearbyPath(lang);
+const alternatePath = nearbyPath(id ? "en" : "id");
+const title = id ? "Wisata Sekitar Amsterdam Waterpark Tangerang" : "Things to Do Near Amsterdam Waterpark, Tangerang";
+const description = id
+  ? "Jelajahi Pasar Kemis, Pasar Lama, tepi Cisadane, taman BSD dan pesisir Tangerang melalui panduan lokasi, foto, dan transportasi."
+  : "Explore Pasar Kemis, Tangerang Old Town, the Cisadane riverfront, BSD parks and the coast with maps, photos and visitor directions.";
+---
+
+<BaseLayout lang={lang} title={title} description={description} path={path} alternatePath={alternatePath}>
+  <main class="waterline">
+    <div class="mx-auto max-w-5xl px-5 py-8">
+      <nav class="flex justify-between gap-4 text-sm text-canal" aria-label={id ? "Navigasi" : "Navigation"}>
+        <a href={id ? "/" : "/en/"}>{id ? "Beranda" : "Home"}</a>
+        <a href={alternatePath} hreflang={id ? "en" : "id"} lang={id ? "en" : "id"}>{id ? "English" : "Bahasa Indonesia"}</a>
+      </nav>
+      <h1 class="mt-5 font-display text-4xl text-ink md:text-5xl">{title}</h1>
+      <p class="mt-3 max-w-3xl leading-relaxed text-ink/80">{description}</p>
+      {Object.entries(groupNames).map(([key, names]) => (
+        <section class="mt-9">
+          <h2 class="mb-3 font-display text-2xl text-canal">{names[lang]}</h2>
+          <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {nearby.filter((entry) => entry.group === key).map((entry) => (
+              <li><a class="block h-full rounded-lg border border-canal/15 bg-white p-4 text-canal hover:border-canal" href={nearbyPath(lang, entry.slug)}>
+                <span class="font-bold">{entry.name}</span>
+                <span class="mt-1 block text-sm text-ink/75">{entry.address}</span>
+              </a></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

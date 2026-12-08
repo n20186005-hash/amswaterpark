@@ -9,18 +9,21 @@ interface Props {
   path?: string;
   noindex?: boolean;
   enAlternate?: boolean;
+  alternatePath?: string;
+  image?: string;
+  imageAlt?: string;
 }
 
-const { title, description, lang, path = "/", noindex = false, enAlternate = true } = Astro.props;
+const { title, description, lang, path = "/", noindex = false, enAlternate = true, alternatePath, image, imageAlt } = Astro.props;
 const base = (Astro.site ? Astro.site.href : "https://amswaterpark.com").replace(/\/$/, "");
 const isEn = lang === "en";
-const idPath = isEn ? (path.replace(/^\/en/, "") || "/") : path;
-const enPath = isEn ? path : (path === "/" ? "/en/" : `/en${path}`);
+const idPath = isEn ? (alternatePath ?? (path.replace(/^\/en/, "") || "/")) : path;
+const enPath = isEn ? path : (alternatePath ?? (path === "/" ? "/en/" : `/en${path}`));
 const idUrl = idPath === "/" ? `${base}/` : `${base}${idPath}`;
 const enUrl = enPath === "/" ? `${base}/` : `${base}${enPath}`;
 const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
-const ogImage = new URL(site.images.entrance, `${base}/`).href;
-const ogImageAlt = lang === "id" ? "Gambar referensi kincir angin dan huruf I amsterdam" : "Reference image of a windmill and I amsterdam lettering";
+const ogImage = new URL(image ?? site.images.entrance, `${base}/`).href;
+const ogImageAlt = imageAlt ?? (lang === "id" ? "Gambar referensi kincir angin dan huruf I amsterdam" : "Reference image of a windmill and I amsterdam lettering");
 const ogLocale = lang === "id" ? "id_ID" : "en_US";
 ---
 <!doctype html>

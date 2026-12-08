@@ -1,8 +1,7 @@
 ---
-import { site } from "../data/site";
 import { TOPICS, GROUP_LABELS, GROUP_ORDER } from "../data/topics";
 
-const domain = site.domain;
+const domain = Astro.site!.origin;
 ---
 
 <section class="px-5 py-16 lg:px-8 bg-skywash">

@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { site } from "../../data/site";
 import { TOPICS, GROUP_LABELS, GROUP_ORDER } from "../../data/topics";
 
-const domain = site.domain;
+const domain = Astro.site!.origin;
 const path = "/topik/";
 const title = "Panduan Topik Amsterdam Waterpark: Tiket, Wahana, Transportasi & Sekitar";
 const description =
@@ -20,6 +20,8 @@ const description =
         Tangerang: tiket, jam buka, fasilitas, transportasi, kuliner sekitar, wisata keluarga, dan itinerary.
       </p>
     </header>
+
+    <p class="mx-auto max-w-4xl px-4 pt-3"><a class="text-canal underline" href="/sekitar/">Jelajahi tempat wisata sekitar</a></p>
 
     <div class="max-w-4xl mx-auto px-4 py-6 space-y-8">
       {
