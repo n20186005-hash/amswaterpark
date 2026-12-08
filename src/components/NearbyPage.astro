@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { nearbyPlanning, visitSources } from "../data/nearby-planning";
 import { detailPhotos, management, nearbyEditorial } from "../data/nearby-editorial";
 import { oldTownStops, oldTownWalkPath, oldTownWalkTitle } from "../data/old-town-walk";
 import { content, type Language } from "../data/content";
@@ -14,9 +15,20 @@ const home = id ? "/" : "/en/";
 const index = nearbyPath(lang);
 const title = id ? `${place.name} | Panduan Wisata Tangerang` : `${place.name} | Tangerang Visitor Guide`;
 const { intro, route, tip } = place.body[lang];
-const { hours, admission, practical } = { ...accessNotes[place.access][lang], ...visitOverrides[place.slug]?.[lang] };
+const visit = visitSources[place.slug];
+const { hours, admission, practical } = { ...accessNotes[place.access][lang], ...visitOverrides[place.slug]?.[lang], ...visit?.[lang] };
+const planning = nearbyPlanning[place.slug];
+const { plan, stay, practical: visitTip } = planning[lang];
+const duration = `${planning.minutes} ${id ? "menit" : "minutes"}`;
+const accessLabels = id
+  ? { ticket: "Rekreasi bertiket", public: "Ruang publik", event: "Akses menurut jadwal lokasi", worship: "Tempat ibadah", market: "Kawasan kuliner" }
+  : { ticket: "Ticketed attraction", public: "Public space", event: "Access follows the site schedule", worship: "Place of worship", market: "Food district" };
 const { review, source, credit, mapPlaceId } = place.sources;
 const editorial = nearbyEditorial[lang][place.slug];
+const tagline = intro.split(/(?<=\.) (?=[A-Z])/, 1)[0];
+const explore = intro.slice(tagline.length).trim() || intro;
+const [feature, observation] = editorial.features.split(/(?<=\.) (?=[A-Z])/, 2);
+const details = observation ? editorial.features.slice(feature.length + 1) : editorial.features;
 const managingBody = management[place.slug];
 const operator = managingBody?.name ?? place.operator;
 const detailPhoto = detailPhotos[place.slug];
@@ -38,12 +50,18 @@ const faq = id ? [
   ["Kapan waktu kunjungannya?", hours],
   ["Bagaimana ketentuan masuknya?", admission],
   [editorial.question, editorial.answer],
+  ["Berapa lama sebaiknya dialokasikan?", `${duration}. ${plan}`],
+  ["Apa yang perlu disiapkan sebelum tiba?", visitTip],
+  ["Di kawasan mana sebaiknya menginap?", stay],
   ["Ke mana setelah dari sini?", `Lanjutkan ke ${otherPlaces[0].name} untuk pemberhentian berikutnya di kawasan ini.`]
 ] : [
   ["How do I get there?", route],
   ["When can I visit?", hours],
   ["How does admission work?", admission],
   [editorial.question, editorial.answer],
+  ["How much time should I allow?", `${duration}. ${plan}`],
+  ["What should I prepare before arriving?", visitTip],
+  ["Which area is convenient for an overnight stay?", stay],
   ["Where can I go next?", `Continue to ${otherPlaces[0].name} for another stop in the area.`]
 ];
 const canonical = new URL(path, Astro.site).href;
@@ -69,11 +87,24 @@ const schema = {
       <header class="py-6">
         <p class="status mb-3">{group}</p>
         <h1 class="font-display text-4xl leading-tight text-ink md:text-5xl">{place.name}</h1>
-        <p class="mt-3 text-lg leading-relaxed text-ink/80">{intro}</p>
+        <p class="mt-3 text-lg text-ink/80">{tagline}</p>
         {review && <p class="mt-3 font-bold text-ink">★ {format(review.score)} / 5 · {format(review.count)} {id ? "ulasan" : "reviews"}</p>}
         <p class="mt-3 text-sm text-ink/75">{hours}</p>
         <a class="mt-4 inline-block bg-canal px-4 py-3 text-sm font-bold text-white" href={place.map}>{id ? "Buka Google Maps" : "Open Google Maps"} ↗</a>
       </header>
+
+      <section class="border-t border-canal/15 py-5" aria-labelledby="explore-place">
+        <h2 id="explore-place" class="font-display text-2xl text-canal">{id ? "Jelajahi" : "Explore"} {place.name}</h2>
+        <p class="mt-3 leading-relaxed">{explore}</p>
+      </section>
+      <section class="border-t border-canal/15 py-5" aria-labelledby="visit-plan">
+        <h2 id="visit-plan" class="font-display text-2xl text-canal">{id ? "Saran kunjungan" : "Planning your visit"}</h2>
+        <p class="mt-3"><strong>{duration}</strong> · {plan}</p>
+      </section>
+      <section class="border-t border-canal/15 py-5" aria-labelledby="place-features">
+        <h2 id="place-features" class="font-display text-2xl text-canal">{id ? "Ciri khas tempat" : "What sets this place apart"}</h2>
+        <p class="mt-3 leading-relaxed">{feature}</p>
+      </section>
 
       <section class="rounded-lg border border-canal/15 bg-skywash p-5" aria-labelledby="about-place">
         <h2 id="about-place" class="font-display text-2xl text-canal">{id ? "Tentang" : "About"} {place.name}</h2>
@@ -85,18 +116,41 @@ const schema = {
         ) : (
           <p class="mt-3"><a class="text-canal underline" href={source}>{id ? "Informasi kunjungan dari sumber setempat" : "Local visitor information"}</a></p>
         )}
-        <p class="mt-3 leading-relaxed">{editorial.features}</p>
       </section>
 
       <section class="mt-6 border-y border-canal/15 py-6">
-        <h2 class="font-display text-2xl text-canal">{id ? "Informasi kunjungan" : "Visitor information"}</h2>
-        <dl class="mt-3 grid gap-y-2 sm:grid-cols-[9rem_1fr]">
-          <dt class="font-bold">{id ? "Alamat" : "Address"}</dt><dd>{place.address}, Banten</dd>
-          <dt class="font-bold">{id ? "Jam kunjungan" : "Opening hours"}</dt><dd>{hours}</dd>
-          <dt class="font-bold">{id ? "Biaya masuk" : "Admission"}</dt><dd>{admission}</dd>
-        </dl>
+        <h2 class="font-display text-2xl text-canal" id="visitor-facts">{id ? "Informasi dasar" : "Visitor facts"}</h2>
+        <table aria-labelledby="visitor-facts" class="mt-3 w-full border-collapse text-left">
+          <tbody>
+            <tr class="border-b border-canal/15"><th scope="row" class="w-1/3 py-2 pr-3">{id ? "Alamat" : "Address"}</th><td class="py-2">{place.address}, Banten</td></tr>
+            <tr class="border-b border-canal/15"><th scope="row" class="py-2 pr-3">{id ? "Kawasan" : "Area"}</th><td class="py-2">{group}</td></tr>
+            <tr class="border-b border-canal/15"><th scope="row" class="py-2 pr-3">{id ? "Jenis kunjungan" : "Access type"}</th><td class="py-2">{accessLabels[place.access]}</td></tr>
+            <tr><th scope="row" class="py-2 pr-3">{id ? "Durasi saran" : "Suggested time"}</th><td class="py-2">{duration}</td></tr>
+          </tbody>
+        </table>
         <a class="mt-3 inline-block text-canal underline" href={source}>{id ? "Sumber informasi kunjungan" : "Visitor information source"} ↗</a>
       </section>
+
+      <div class="divide-y divide-canal/15">
+        <section class="py-5">
+          <h2 class="font-display text-2xl text-canal">{id ? "Jam buka" : "Opening hours"}</h2>
+          <p class="mt-3 leading-relaxed">{hours}</p>
+          {visit?.[lang].hours && <a class="mt-2 inline-block text-sm text-canal underline" href={visit.source}>{id ? "Sumber jam buka" : "Opening hours source"} ↗</a>}
+        </section>
+        <section class="py-5">
+          <h2 class="font-display text-2xl text-canal">{id ? "Tiket dan biaya" : "Tickets and costs"}</h2>
+          <p class="mt-3 leading-relaxed">{admission}</p>
+          {visit?.[lang].admission && <a class="mt-2 inline-block text-sm text-canal underline" href={visit.source}>{id ? "Sumber biaya masuk" : "Admission source"} ↗</a>}
+        </section>
+        <section class="py-5">
+          <h2 class="font-display text-2xl text-canal">{id ? "Cara menuju lokasi" : "Getting there"}</h2>
+          <p class="mt-3 leading-relaxed">{route}</p>
+        </section>
+        <section class="py-5">
+          <h2 class="font-display text-2xl text-canal">{id ? "Hal yang bisa diamati" : "What to look for"}</h2>
+          <p class="mt-3 leading-relaxed">{details}</p>
+        </section>
+      </div>
 
       {oldTownStops.includes(place.slug) && (
         <p class="mt-5 rounded-lg border border-canal/15 bg-white p-4">
@@ -111,18 +165,18 @@ const schema = {
 
       <div class="divide-y divide-canal/15">
         <section class="py-5">
-          <h2 class="font-display text-2xl text-canal">{id ? "Transportasi dan rute kunjungan" : "Getting there and visiting"}</h2>
+          <h2 class="font-display text-2xl text-canal">{id ? "Urutan kunjungan" : "Suggested visit order"}</h2>
           <ol class="mt-3 list-decimal space-y-2 pl-6">
             <li>{route}</li>
             <li>{editorial.walk}</li>
             <li>{practical}</li>
             <li>{id ? "Untuk pemberhentian berikutnya, buka peta dari halaman" : "For your next stop, open the map on the page for"} <a class="text-canal underline" href={nearbyPath(lang, otherPlaces[0].slug)}>{otherPlaces[0].name}</a>.</li>
           </ol>
-          <p class="mt-3">{place.address}, Banten · <a class="text-canal underline" href={directions.href}>{id ? "Petunjuk arah ke lokasi" : "Directions to this location"} ↗</a></p>
         </section>
         <section class="py-5">
           <h2 class="font-display text-2xl text-canal">{id ? "Tips berkunjung" : "Visitor tips"}</h2>
           <p class="mt-3 leading-relaxed">{tip}</p>
+          <p class="mt-3 leading-relaxed">{visitTip}</p>
         </section>
         <section class="py-5">
           <h2 class="font-display text-2xl text-canal">{id ? "Sudut foto" : "Photo viewpoints"}</h2>
@@ -135,16 +189,28 @@ const schema = {
           )}
         </section>
         <section class="py-5">
+          <h2 class="font-display text-2xl text-canal">{id ? "Saran menginap" : "Where to stay"}</h2>
+          <p class="mt-3 leading-relaxed">{stay}</p>
+        </section>
+        <section class="py-5">
           <h2 class="font-display text-2xl text-canal">{id ? "Ulasan pengunjung" : "Visitor reviews"}</h2>
           {review && <p class="mt-3">{format(review.score)} / 5 · {format(review.count)} {id ? "ulasan" : "reviews"} · <a class="text-canal underline" href={review.url}>{reviewSource}</a> · {id ? "Diakses" : "Accessed"} {date}</p>}
           <a class="mt-3 inline-block text-canal underline" href={place.map}>{id ? "Lihat ulasan di Google Maps" : "Read visitor reviews on Google Maps"} ↗</a>
+        </section>
+        <section class="py-5">
+          <h2 class="font-display text-2xl text-canal">{id ? "Alamat dan peta" : "Address and map"}</h2>
+          <p class="mt-3">{place.address}, Banten, Indonesia</p>
+          <div class="mt-3 flex flex-wrap gap-4">
+            <a class="text-canal underline" href={place.map}>{id ? "Lihat lokasi di Google Maps" : "View location on Google Maps"} ↗</a>
+            <a class="text-canal underline" href={directions.href}>{id ? "Petunjuk arah ke lokasi" : "Directions to this location"} ↗</a>
+          </div>
         </section>
         <section class="py-5">
           <h2 class="mb-3 font-display text-2xl text-canal">{id ? "Pertanyaan umum" : "Frequently asked questions"}</h2>
           {faq.map(([question, answer]) => <details class="mb-2 rounded-lg border border-canal/15 bg-white p-3"><summary class="cursor-pointer font-bold">{question}</summary><p class="mt-2 leading-relaxed">{answer}</p></details>)}
         </section>
         <section class="py-5">
-          <h2 class="mb-3 font-display text-2xl text-canal">{group}</h2>
+          <h2 class="mb-3 font-display text-2xl text-canal">{id ? "Wisata sekitar lainnya" : "More nearby attractions"}</h2>
           <ul class="grid gap-3 sm:grid-cols-2">
             {otherPlaces.map((entry) => <li><a class="block rounded-lg border border-canal/15 bg-white p-3 font-bold text-canal" href={nearbyPath(lang, entry.slug)}>{entry.name}</a></li>)}
           </ul>
