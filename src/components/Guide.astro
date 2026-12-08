@@ -8,6 +8,9 @@ import { nearby, nearbyPath } from "../data/nearby";
 interface Props { lang: Language; }
 const { lang } = Astro.props;
 const c = content[lang];
+const otherLang = lang === "id" ? "en" : "id";
+const mapEmbedUrl = new URL(site.mapEmbedUrl);
+mapEmbedUrl.searchParams.set("hl", lang);
 const otherHref = lang === "id" ? "/en/" : "/";
 const legalHref = (slug: string) => lang === "id" ? `/${slug}/` : `/en/${slug}/`;
 const pagePath = lang === "id" ? "/" : "/en/";
@@ -58,7 +61,7 @@ const photos = [
       <nav class="site-navigation flex flex-wrap items-center gap-5" aria-label={c.navigationAria}>
         {c.nav.map((item, index) => <a href={["#top", "#weather", "#plan", "#experience", "#access", "#practical", "#faq"][index]} class="text-xs font-bold text-ink/75 no-underline hover:text-canal">{item}</a>)}
       </nav>
-      <a href={otherHref} class="inline-flex items-center gap-2 rounded-full border border-canal/20 bg-skywash px-4 py-2 text-xs font-extrabold text-canal no-underline">◎ {c.languageSwitch}</a>
+      <a href={otherHref} hreflang={otherLang} lang={otherLang} class="inline-flex items-center gap-2 rounded-full border border-canal/20 bg-skywash px-4 py-2 text-xs font-extrabold text-canal no-underline">◎ {c.languageSwitch}</a>
       {lang === "id" && <a href="/topik/" class="inline-flex items-center gap-2 rounded-full border border-canal/20 bg-skywash px-4 py-2 text-xs font-extrabold text-canal no-underline">Topik</a>}
     </div>
   </header>
@@ -123,7 +126,7 @@ const photos = [
 
   <section id="practical" class="scroll-mt-20 bg-orange-50 px-5 py-20 lg:px-8 lg:py-28"><div class="mx-auto max-w-7xl"><p class="text-[.68rem] font-extrabold tracking-[.18em] text-sunorange">{c.practicalEyebrow}</p><h2 class="mt-4 max-w-3xl font-display text-5xl leading-[.95] text-ink md:text-7xl">{c.practicalTitle}</h2><div class="mt-14 grid gap-x-10 border-t border-sunorange/25 md:grid-cols-2 xl:grid-cols-3">{c.practicalCards.map(([title, detail], index) => <article class="border-b border-sunorange/25 py-7"><span class="text-sm font-extrabold text-sunorange">0{index + 1}</span><h3 class="mt-5 font-display text-3xl text-ink">{title}</h3><p class="mt-3 text-sm leading-7 text-ink/70">{detail}</p></article>)}</div></div></section>
 
-  <section class="px-5 py-20 lg:px-8"><div class="mx-auto grid max-w-7xl overflow-hidden bg-skywash lg:grid-cols-[.8fr_1.2fr]"><div class="p-8 lg:p-14"><p class="text-[.68rem] font-extrabold tracking-[.18em] text-canal">{c.mapEyebrow}</p><h2 class="mt-4 font-display text-5xl leading-[.95] text-ink">{c.mapTitle}</h2><p class="mt-6 max-w-md leading-7 text-ink/70">{c.mapLead}</p><a href={site.mapsUrl} target="_blank" rel="noreferrer" class="mt-8 inline-flex bg-canal px-5 py-4 text-sm font-extrabold text-white no-underline hover:bg-ink">{c.maps} ↗</a></div><iframe title="Amsterdam Waterpark map" src={site.mapEmbedUrl} class="min-h-[400px] w-full border-0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="mx-auto mt-6 max-w-7xl leading-7 text-ink/70">{c.nearbyLead}</p></section>
+  <section class="px-5 py-20 lg:px-8"><div class="mx-auto grid max-w-7xl overflow-hidden bg-skywash lg:grid-cols-[.8fr_1.2fr]"><div class="p-8 lg:p-14"><p class="text-[.68rem] font-extrabold tracking-[.18em] text-canal">{c.mapEyebrow}</p><h2 class="mt-4 font-display text-5xl leading-[.95] text-ink">{c.mapTitle}</h2><p class="mt-6 max-w-md leading-7 text-ink/70">{c.mapLead}</p><a href={site.mapsUrl} target="_blank" rel="noreferrer" class="mt-8 inline-flex bg-canal px-5 py-4 text-sm font-extrabold text-white no-underline hover:bg-ink">{c.maps} ↗</a></div><iframe title={lang === "id" ? "Peta Amsterdam Waterpark" : "Amsterdam Waterpark map"} src={mapEmbedUrl.href} class="min-h-[400px] w-full border-0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="mx-auto mt-6 max-w-7xl leading-7 text-ink/70">{c.nearbyLead}</p></section>
 
   <section id="responsibility" class="scroll-mt-20 bg-orange-50 px-5 py-20 lg:px-8 lg:py-28">
     <div class="mx-auto max-w-7xl">

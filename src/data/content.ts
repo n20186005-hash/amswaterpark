@@ -10,7 +10,7 @@ export const content = {
     "legalMeta": "HUKUM",
     "informationMeta": "INFORMASI",
     "navigationAria": "Navigasi utama",
-    "breadcrumbAria": "Breadcrumb",
+    "breadcrumbAria": "Jejak navigasi",
     "nearbyLead": "Jika menambah tujuan lain, periksa alamat, akses, jam dan rutenya secara terpisah. Panduan ini tidak memverifikasi tujuan sekitar sebagai satu kawasan atau satu tiket.",
     "govtLead": "Untuk informasi pariwisata resmi tingkat provinsi, kunjungi",
     "nav": [
