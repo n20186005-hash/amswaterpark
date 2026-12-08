@@ -62,7 +62,7 @@ const photos = [
         {c.nav.map((item, index) => <a href={["#top", "#weather", "#plan", "#experience", "#access", "#practical", "#faq"][index]} class="text-xs font-bold text-ink/75 no-underline hover:text-canal">{item}</a>)}
       </nav>
       <a href={otherHref} hreflang={otherLang} lang={otherLang} class="inline-flex items-center gap-2 rounded-full border border-canal/20 bg-skywash px-4 py-2 text-xs font-extrabold text-canal no-underline">◎ {c.languageSwitch}</a>
-      {lang === "id" && <a href="/topik/" class="inline-flex items-center gap-2 rounded-full border border-canal/20 bg-skywash px-4 py-2 text-xs font-extrabold text-canal no-underline">Topik</a>}
+      <a href={lang === "id" ? "/topik/" : "/en/topics/"} class="inline-flex items-center gap-2 rounded-full border border-canal/20 bg-skywash px-4 py-2 text-xs font-extrabold text-canal no-underline">{lang === "id" ? "Topik" : "Topic guides"}</a>
     </div>
   </header>
 

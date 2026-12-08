@@ -1,27 +1,38 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { site } from "../data/site";
-import { content } from "../data/content";
-import { GROUP_LABELS, getTopic, type TopicContent } from "../data/topics";
+import { content, type Language } from "../data/content";
+import { localizedTopics, topicGroupLabels, topicPath } from "../data/localized-topics";
+import type { TopicContent } from "../data/topics";
 
 interface Props {
   topic: TopicContent;
+  lang: Language;
 }
 
-const { topic } = Astro.props;
+const { topic, lang } = Astro.props;
+const id = lang === "id";
+const other = id ? "en" : "id";
+const directory = topicPath(lang);
+const home = id ? "/" : "/en/";
+const nearby = id ? "/sekitar/" : "/en/nearby/";
+const homeLabel = id ? "Beranda" : "Home";
+const directoryLabel = id ? "Panduan Topik" : "Topic guides";
 const domain = Astro.site!.origin;
 const slug = topic.slug;
-const path = `/topik/${slug}/`;
+const path = topicPath(lang, slug);
+const alternatePath = topicPath(other, slug);
 const canonical = `${domain}${path}`;
-const groupLabel = GROUP_LABELS[topic.group];
+const groupLabels = topicGroupLabels[lang];
+const groupLabel = groupLabels[topic.group];
 const updatedIso = "2026-10-29";
 
 const breadcrumb = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Beranda", item: `${domain}/` },
-    { "@type": "ListItem", position: 2, name: "Panduan Topik", item: `${domain}/topik/` },
+    { "@type": "ListItem", position: 1, name: homeLabel, item: `${domain}${home}` },
+    { "@type": "ListItem", position: 2, name: directoryLabel, item: `${domain}${directory}` },
     { "@type": "ListItem", position: 3, name: topic.h1, item: canonical }
   ]
 };
@@ -42,27 +53,28 @@ const webPage = {
   name: topic.h1,
   description: topic.description,
   url: canonical,
-  inLanguage: "id-ID",
+  inLanguage: lang,
   dateModified: updatedIso,
-  isPartOf: { "@type": "WebSite", name: site.siteName.id, url: `${domain}/` },
+  isPartOf: { "@type": "WebSite", name: site.siteName[lang], url: `${domain}${home}` },
   breadcrumb
 };
 ---
 
 <BaseLayout
-  lang="id"
+  lang={lang}
   title={topic.title}
   description={topic.description}
   path={path}
-  enAlternate={false}
+  alternatePath={alternatePath}
 >
   <article class="waterline">
-    <nav aria-label="Breadcrumb" class="max-w-3xl mx-auto px-4 pt-6 text-sm text-[#41627b]">
-      <a href={`${domain}/`} class="underline">Beranda</a>
+    <nav aria-label={id ? "Jejak navigasi" : "Breadcrumb"} class="max-w-3xl mx-auto px-4 pt-6 text-sm text-[#41627b]">
+      <a href={`${domain}${home}`} class="underline">{homeLabel}</a>
       <span class="px-2">›</span>
-      <a href={`${domain}/topik/`} class="underline">Panduan Topik</a>
+      <a href={`${domain}${directory}`} class="underline">{directoryLabel}</a>
       <span class="px-2">›</span>
       <span>{groupLabel}</span>
+      <a class="ml-3 underline" href={alternatePath} hreflang={other} lang={other}>{id ? "English" : "Bahasa Indonesia"}</a>
     </nav>
 
     <header class="max-w-3xl mx-auto px-4 pt-4 pb-2">
@@ -72,15 +84,15 @@ const webPage = {
     </header>
 
     <section class="max-w-3xl mx-auto px-4 py-6">
-      <h2 class="font-display text-2xl text-canal">Informasi Amsterdam Waterpark</h2>
+      <h2 class="font-display text-2xl text-canal">{id ? "Informasi Amsterdam Waterpark" : "Amsterdam Waterpark visitor information"}</h2>
       <dl class="mt-3 grid gap-y-2 sm:grid-cols-[9rem_1fr]">
-        <dt class="font-bold">Alamat</dt><dd>{site.address}</dd>
-        <dt class="font-bold">Jam buka</dt><dd>{content.id.facts[3][1]}</dd>
-        <dt class="font-bold">Ulasan</dt><dd><a class="text-canal underline" href={site.mapsUrl}>{content.id.facts[4][1]} · Google Maps</a></dd>
-        <dt class="font-bold">Informasi kunjungan</dt><dd>Loket I Amsterdam Waterpark · <a class="text-canal underline" href={`tel:${site.phone.replace(/ /g, "")}`}>{site.phone}</a></dd>
+        <dt class="font-bold">{id ? "Alamat" : "Address"}</dt><dd>{site.address}</dd>
+        <dt class="font-bold">{id ? "Jam buka" : "Opening hours"}</dt><dd>{content[lang].facts[3][1]}</dd>
+        <dt class="font-bold">{id ? "Ulasan" : "Reviews"}</dt><dd><a class="text-canal underline" href={site.mapsUrl}>{content[lang].facts[4][1]} · Google Maps</a></dd>
+        <dt class="font-bold">{id ? "Informasi kunjungan" : "Visitor enquiries"}</dt><dd>{id ? "Loket I Amsterdam Waterpark" : "I Amsterdam Waterpark ticket counter"} · <a class="text-canal underline" href={`tel:${site.phone.replace(/ /g, "")}`}>{site.phone}</a></dd>
       </dl>
-      <p class="mt-3">Untuk perjalanan dari Kota Tangerang, gunakan Villa Tomang Baru Square di Kuta Jaya sebagai tujuan akhir.</p>
-      <p class="mt-3"><a class="text-canal underline" href={site.mapsUrl}>Peta dan petunjuk arah</a> · <a class="text-canal underline" href="/sekitar/">Wisata sekitar</a></p>
+      <p class="mt-3">{id ? "Untuk perjalanan dari Kota Tangerang, gunakan Villa Tomang Baru Square di Kuta Jaya sebagai tujuan akhir." : "For trips from Tangerang City, set your destination to Villa Tomang Baru Square in Kuta Jaya."}</p>
+      <p class="mt-3"><a class="text-canal underline" href={site.mapsUrl}>{id ? "Peta dan petunjuk arah" : "Map and directions"}</a> · <a class="text-canal underline" href={nearby}>{id ? "Wisata sekitar" : "Nearby attractions"}</a></p>
     </section>
 
     <div class="max-w-3xl mx-auto px-4 divide-y divide-[#d3e8f6]">
@@ -105,7 +117,7 @@ const webPage = {
     </div>
 
     <section class="max-w-3xl mx-auto px-4 py-6">
-      <h2 class="font-display text-2xl text-[#0B5EA8] mb-3">Pertanyaan umum</h2>
+      <h2 class="font-display text-2xl text-[#0B5EA8] mb-3">{id ? "Pertanyaan umum" : "Frequently asked questions"}</h2>
       <div class="space-y-2">
         {
           topic.faqs.map(([q, a]) => (
@@ -121,17 +133,17 @@ const webPage = {
     {
       topic.related.length > 0 && (
         <section class="max-w-3xl mx-auto px-4 py-6">
-          <h2 class="font-display text-2xl text-[#0B5EA8] mb-3">Baca juga</h2>
+          <h2 class="font-display text-2xl text-[#0B5EA8] mb-3">{id ? "Baca juga" : "Related guides"}</h2>
           <div class="grid gap-3 sm:grid-cols-2">
             {topic.related.map((rel) => {
-              const t = getTopic(rel);
+              const t = localizedTopics[lang].find((entry) => entry.slug === rel);
               if (!t) return null;
               return (
                 <a
-                  href={`${domain}/topik/${rel}/`}
+                  href={`${domain}${topicPath(lang, rel)}`}
                   class="block bg-white border border-[#d3e8f6] rounded-lg p-3 hover:border-[#0B5EA8] transition"
                 >
-                  <p class="text-xs text-[#41627b]">{GROUP_LABELS[t.group]}</p>
+                  <p class="text-xs text-[#41627b]">{groupLabels[t.group]}</p>
                   <p class="font-semibold text-[#0A3152]">{t.h1}</p>
                 </a>
               );
@@ -143,9 +155,9 @@ const webPage = {
 
     <section class="max-w-3xl mx-auto px-4 py-6 text-sm text-[#41627b]">
       <p class="bg-[#e8f7ff] border-l-4 border-[#F47A36] p-3 rounded">
-        {site.siteName.id} adalah panduan wisata independen. Situs ini bukan situs resmi pengelola
-        Amsterdam Waterpark. Informasi harga, jam, fasilitas, dan tempat di sekitar berasal dari sumber
-        publik/pihak ketiga dan perlu diverifikasi ulang di lokasi. Terakhir diperbarui {topic.updated}.
+        {id
+          ? `${site.siteName.id} adalah panduan wisata independen. Situs ini bukan situs resmi pengelola Amsterdam Waterpark. Informasi harga, jam, fasilitas, dan tempat di sekitar berasal dari sumber publik/pihak ketiga dan perlu diverifikasi ulang di lokasi. Terakhir diperbarui ${topic.updated}.`
+          : `${site.siteName.en} is an independent travel guide, separate from the park operator. Prices, hours, facilities and nearby places are based on public or third-party sources; check current details on site. Last updated ${topic.updated}.`}
       </p>
     </section>
   </article>
