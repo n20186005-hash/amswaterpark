@@ -18,6 +18,9 @@ const { review, source, credit } = place.sources;
 const group = groupNames[place.group][lang];
 const otherPlaces = nearby.filter((entry) => entry.group === place.group && entry.slug !== place.slug);
 const format = (value: number) => value.toLocaleString(id ? "id-ID" : "en");
+const reviewSource = review?.provider.startsWith("Google Maps · ")
+  ? review.provider.replace(" · ", id ? " melalui " : " via ")
+  : review?.provider;
 const date = review && new Intl.DateTimeFormat(id ? "id-ID" : "en-GB", {dateStyle: "long", timeZone: "UTC"}).format(new Date(review.date));
 const faq = id ? [
   ["Bagaimana cara menuju lokasi?", route],
@@ -98,7 +101,7 @@ const schema = {
         </section>
         <section class="py-5">
           <h2 class="font-display text-2xl text-canal">{id ? "Ulasan pengunjung" : "Visitor reviews"}</h2>
-          {review && <p class="mt-3">{format(review.score)} / 5 · {format(review.count)} {id ? "ulasan" : "reviews"} · <a class="text-canal underline" href={review.url}>{review.provider}</a> · {id ? "Diakses" : "Accessed"} {date}</p>}
+          {review && <p class="mt-3">{format(review.score)} / 5 · {format(review.count)} {id ? "ulasan" : "reviews"} · <a class="text-canal underline" href={review.url}>{reviewSource}</a> · {id ? "Diakses" : "Accessed"} {date}</p>}
           <a class="mt-3 inline-block text-canal underline" href={place.map}>{id ? "Lihat ulasan di Google Maps" : "Read visitor reviews on Google Maps"} ↗</a>
         </section>
         <section class="py-5">

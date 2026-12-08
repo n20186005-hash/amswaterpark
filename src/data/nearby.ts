@@ -9,6 +9,8 @@ interface Sources {
   image: string;
   credit: string;
   source: string;
+  mapPlaceId?: string;
+  mapUrl?: string;
   review?: { score: number; count: number; provider: string; url: string; date: string };
 }
 
@@ -24,10 +26,12 @@ export const groupNames: Record<Group, Record<Language, string>> = {
 export const nearby = raw.trim().split("\n").map((line) => {
   const [slug, name, group, address, access, operator, idIntro, enIntro, idRoute, enRoute, idTip, enTip] = line.split("|");
   const sources = (metadata as Record<string, Sources>)[slug];
+  const mapQuery = new URLSearchParams({ api: "1", query: `${name}, ${address}, Banten, Indonesia` });
+  if (sources.mapPlaceId) mapQuery.set("query_place_id", sources.mapPlaceId);
   return {
     slug, name, group: group as Group, address, access: access as Access, operator, sources,
     photo: `/nearby/${slug}.webp`,
-    map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${address}, Banten, Indonesia`)}`,
+    map: sources.mapUrl ?? `https://www.google.com/maps/search/?${mapQuery}`,
     body: { id: { intro: idIntro, route: idRoute, tip: idTip }, en: { intro: enIntro, route: enRoute, tip: enTip } }
   };
 });
