@@ -3,7 +3,7 @@ import { site } from "../data/site";
 import { content, type Language } from "../data/content";
 import WeatherSection from "./WeatherSection.astro";
 import TopicCluster from "./TopicCluster.astro";
-import { nearbyPath } from "../data/nearby";
+import { nearby, nearbyPath } from "../data/nearby";
 
 interface Props { lang: Language; }
 const { lang } = Astro.props;
@@ -144,6 +144,11 @@ const photos = [
     <div class="mx-auto max-w-7xl">
       <h2 class="font-display text-4xl text-ink">{lang === "id" ? "Wisata sekitar" : "Nearby attractions"}</h2>
       <p class="mt-3 max-w-2xl text-ink/75">{lang === "id" ? "Jelajahi Pasar Kemis, kawasan Pasar Lama, tepian Cisadane dan pesisir Tangerang." : "Explore Pasar Kemis, Tangerang Old Town, the Cisadane riverfront and the coast."}</p>
+      <ul class="mt-5 flex flex-wrap gap-2">
+        {nearby.filter(({ slug }) => ["museum-benteng-heritage", "cisadane-walk", "scientia-square-park", "tanjung-pasir"].includes(slug)).map((place) => (
+          <li><a class="inline-block rounded border border-canal/15 bg-white px-3 py-2 text-sm font-bold text-canal hover:border-canal" href={nearbyPath(lang, place.slug)}>{place.name}</a></li>
+        ))}
+      </ul>
       <a class="mt-5 inline-block bg-canal px-5 py-3 text-sm font-bold text-white" href={nearbyPath(lang)}>{lang === "id" ? "Lihat panduan wisata sekitar" : "Browse nearby attractions"} →</a>
     </div>
   </section>
