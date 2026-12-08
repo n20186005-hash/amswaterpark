@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { oldTownWalkPath, oldTownWalkTitle } from "../data/old-town-walk";
 import { nearby, nearbyPath, groupNames } from "../data/nearby";
 import type { Language } from "../data/content";
 
@@ -23,6 +24,7 @@ const description = id
       </nav>
       <h1 class="mt-5 font-display text-4xl text-ink md:text-5xl">{title}</h1>
       <p class="mt-3 max-w-3xl leading-relaxed text-ink/80">{description}</p>
+      <p class="mt-4"><a class="font-bold text-canal underline" href={oldTownWalkPath(lang)}>{oldTownWalkTitle[lang]}</a></p>
       {Object.entries(groupNames).map(([key, names]) => (
         <section class="mt-9">
           <h2 class="mb-3 font-display text-2xl text-canal">{names[lang]}</h2>

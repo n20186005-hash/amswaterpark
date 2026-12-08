@@ -1,0 +1,105 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { nearby, nearbyPath } from "../data/nearby";
+import { oldTownStops, oldTownWalkPath, oldTownWalkTitle } from "../data/old-town-walk";
+
+interface Props { lang: "id" | "en"; }
+const { lang } = Astro.props;
+const id = lang === "id";
+const path = oldTownWalkPath(lang);
+const alternatePath = oldTownWalkPath(id ? "en" : "id");
+const title = oldTownWalkTitle[lang];
+const description = id
+  ? "Mulai dari Stasiun Tangerang. Ikuti tur Museum Benteng Heritage, singgah di Boen Tek Bio, makan sore di Pasar Lama, lalu akhiri di Cisadane Walk."
+  : "Start at Tangerang Station for a Benteng Heritage Museum tour, a stop at Boen Tek Bio, an early dinner in Pasar Lama and a riverside finish at Cisadane Walk.";
+const museumTours = "https://bentengheritage.com/about/";
+const museumContact = "https://bentengheritage.com/contact/";
+const museumHours = "https://sisparnas.kemenpar.go.id/p/134659";
+const tourism = id
+  ? "https://www.indonesia.travel/id/id/travel-ideas/adventure/6-tempat-wisata-di-kawasan-tangerang-ini-cocok-untuk-liburan-bersama-keluarga"
+  : "https://www.indonesia.travel/in/en/travel-ideas/adventure/6-tempat-wisata-di-kawasan-tangerang-ini-cocok-untuk-liburan-bersama-keluarga";
+const stops = oldTownStops.map((slug) => nearby.find((place) => place.slug === slug)!);
+const station = "Stasiun Tangerang, Kota Tangerang, Banten";
+const directions = new URL("https://www.google.com/maps/dir/");
+directions.search = new URLSearchParams({
+  api: "1",
+  origin: station,
+  destination: `${stops[3].name}, ${stops[3].address}`,
+  waypoints: stops.slice(0, 3).map((place) => `${place.name}, ${place.address}`).join("|"),
+  travelmode: "walking"
+}).toString();
+
+const itinerary = id ? [
+  ["14.15", "10–15 menit", "Keluar dari Stasiun Tangerang dan berjalan ke Jalan Cilame di Pasar Lama. Sisakan waktu untuk mencari pintu museum di antara ruko."],
+  ["14.30", "45–60 menit", "Gunakan slot tur yang dikonfirmasi museum sebagai patokan. Fokus pada susunan rumah toko dan benda sehari-hari masyarakat Cina Benteng."],
+  ["15.40", "15–25 menit", "Lanjutkan melalui gang pasar ke Jalan Bhakti. Lihat hiasan atap dan halaman kelenteng sambil memberi ruang kepada umat yang beribadah."],
+  ["16.15", "60–75 menit", "Susuri Jalan Kisamaun untuk melihat lapak yang sudah buka. Mulai dari makanan utama, lanjutkan ke jajanan atau minuman, lalu berangkat ke tepi sungai."],
+  ["17.40", "25–40 menit", "Tuju jalur pedestrian Jalan Benteng Jaya. Berjalan di tepi sungai, lalu gunakan peta untuk kembali ke Stasiun Tangerang atau ke titik jemput."]
+] : [
+  ["14:15", "10–15 minutes", "Leave Tangerang Station and walk to Jalan Cilame in Pasar Lama. Allow time to find the museum entrance among the shophouses."],
+  ["14:30", "45–60 minutes", "Build the afternoon around the tour time the museum confirms. Look at the shophouse layout and everyday objects from the Cina Benteng community."],
+  ["15:40", "15–25 minutes", "Follow the market lanes to Jalan Bhakti. Look at the roof ornaments and temple courtyard while leaving space for worshippers."],
+  ["16:15", "60–75 minutes", "Walk along Jalan Kisamaun to see which stalls are open. Start with a main dish, follow with a snack or drink, then head to the river."],
+  ["17:40", "25–40 minutes", "Head to the promenade on Jalan Benteng Jaya. Walk along the river, then use the map to return to Tangerang Station or your pickup point."]
+];
+const columns = id ? ["Target tiba", "Pemberhentian", "Alokasi waktu"] : ["Target arrival", "Stop", "Time to allow"];
+const notes = id ? [
+  "Jika tur dimulai lebih lambat, utamakan jadwal tur museum. Persingkat waktu di kelenteng atau langsung ke Pasar Lama untuk makan sebelum berjalan ke sungai.",
+  "Pada hari Senin, mulai di Boen Tek Bio dan gunakan waktu tambahan untuk Pasar Lama serta Cisadane Walk. Jika datang lebih awal saat penjual masih bersiap, pilih kedai yang sudah buka atau gunakan waktu itu untuk melihat ruko di Jalan Kisamaun."
+] : [
+  "If the tour starts later, prioritise the museum booking. Spend less time at the temple or go straight to Pasar Lama for dinner before walking to the river.",
+  "On Mondays, start at Boen Tek Bio and spend the extra time at Pasar Lama and Cisadane Walk. If stalls are still setting up when you arrive, pick a shop that is already serving or look at the shophouses along Jalan Kisamaun."
+];
+---
+
+<BaseLayout lang={lang} title={title} description={description} path={path} alternatePath={alternatePath} image="/nearby/pasar-lama.webp" imageAlt="Pasar Lama Tangerang">
+  <main class="waterline">
+    <article class="mx-auto max-w-3xl px-4 py-8">
+      <nav aria-label={id ? "Jejak navigasi" : "Breadcrumb"} class="flex justify-between gap-4 text-sm text-canal">
+        <a href={nearbyPath(lang)}>{id ? "Wisata sekitar" : "Nearby attractions"}</a>
+        <a href={alternatePath} hreflang={id ? "en" : "id"} lang={id ? "en" : "id"}>{id ? "English" : "Bahasa Indonesia"}</a>
+      </nav>
+      <header class="py-6">
+        <h1 class="font-display text-4xl text-ink md:text-5xl">{title}</h1>
+        <p class="mt-3 text-lg text-ink/80">{description}</p>
+      </header>
+      <section class="rounded-lg border border-canal/15 bg-white p-4">
+        <h2 class="font-display text-2xl text-canal">{id ? "Jam museum dan urutan singgah" : "Museum hours and stop order"}</h2>
+        <p class="mt-3">{id ? "Tur berpemandu berlangsung dalam rentang 10.00–17.00 WIB, Selasa–Minggu. Tur memakan waktu sekitar 45 menit dan dibatasi 20 orang per rombongan. Museum tutup pada hari Senin. Hubungi museum untuk jam mulai tur dan waktu masuk terakhir." : "Guided tours run within the 10:00–17:00 WIB window, Tuesday to Sunday. A tour lasts about 45 minutes, with up to 20 people per group. The museum closes on Mondays. Call for an exact start time and last admission."} <a class="text-canal underline" href="tel:+622155791139">+62 21 55791139</a></p>
+        <p class="mt-3">{id ? "Contoh di bawah mengalokasikan sekitar empat jam termasuk jalan kaki dan makan, dengan target tiba di museum pukul 14.30." : "The sample below allows about four hours including walking and dinner, with a target arrival at the museum of 14:30."}</p>
+        <table class="mt-4 w-full border-collapse text-left text-sm">
+          <thead class="border-b border-canal/25"><tr>{columns.map((column) => <th scope="col" class="px-1 py-2">{column}</th>)}</tr></thead>
+          <tbody>
+            {itinerary.map(([time, duration], i) => <tr class="border-b border-canal/15">
+              <td class="px-1 py-2">{time}</td>
+              <td class="px-1 py-2">{i === 0 ? "Stasiun Tangerang" : <a class="text-canal underline" href={nearbyPath(lang, stops[i - 1].slug)}>{stops[i - 1].name}</a>}</td>
+              <td class="px-1 py-2">{duration}</td>
+            </tr>)}
+          </tbody>
+        </table>
+        <p class="mt-4 font-bold">{id ? "Makan sore: makanan utama di Pasar Lama → jajanan atau minuman → jalan sore di Cisadane Walk." : "Early dinner: main dish at Pasar Lama → snack or drink → riverside walk at Cisadane Walk."}</p>
+        <a class="mt-4 inline-block bg-canal px-4 py-3 text-sm font-bold text-white" href={directions.href}>{id ? "Buka rute jalan kaki di Google Maps" : "Open walking directions in Google Maps"} ↗</a>
+      </section>
+      <figure class="my-6">
+        <img class="max-h-[25rem] w-full rounded-lg bg-skywash object-contain" src={stops[2].photo} alt="Pasar Lama Tangerang" />
+        <figcaption class="photo-credit mt-2">Pasar Lama Tangerang · <a href={stops[2].sources.credit}>{id ? "Sumber foto" : "Photo source"}</a></figcaption>
+      </figure>
+      <section class="border-y border-canal/15 py-6">
+        <h2 class="font-display text-2xl text-canal">{id ? "Petunjuk per pemberhentian" : "Walking the route"}</h2>
+        <ol class="mt-3 list-decimal space-y-4 pl-6">
+          {itinerary.map(([, , detail], i) => <li><strong>{i === 0 ? "Stasiun Tangerang" : <a class="text-canal underline" href={nearbyPath(lang, stops[i - 1].slug)}>{stops[i - 1].name}</a>}</strong><p class="mt-1">{detail}</p></li>)}
+        </ol>
+      </section>
+      <section class="py-6">
+        <h2 class="font-display text-2xl text-canal">{id ? "Jika jadwal berubah" : "If your schedule changes"}</h2>
+        {notes.map((note) => <p class="mt-3">{note}</p>)}
+        <ul class="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm text-canal">
+          <li><a class="underline" href={museumHours}>{id ? "Jam buka museum" : "Museum opening hours"}</a></li>
+          <li><a class="underline" href={museumTours}>{id ? "Jadwal dan durasi tur" : "Tour hours and duration"}</a></li>
+          <li><a class="underline" href={museumContact}>{id ? "Kontak museum" : "Museum contact"}</a></li>
+          <li><a class="underline" href={tourism}>{id ? "Panduan pariwisata Tangerang" : "Tangerang tourism guide"}</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+</BaseLayout>
