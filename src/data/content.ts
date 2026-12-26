@@ -201,7 +201,7 @@ export const content = {
       "Gambar referensi; atribusi lama: Tripadvisor. Lokasi dan tanggal foto belum diverifikasi independen; kondisi kini dapat berbeda.",
       "Gambar referensi; atribusi lama: Tripadvisor. Lokasi dan tanggal foto belum diverifikasi independen; kondisi kini dapat berbeda."
     ],
-    "footer": "Situs ini adalah panduan informasi pengunjung independen dan non-komersial. Situs tidak berafiliasi dengan Amsterdam Waterpark, pemerintah, atau organisasi resmi mana pun.",
+    "footer": "Situs ini adalah panduan informasi pengunjung independen. Situs tidak berafiliasi dengan Amsterdam Waterpark, pemerintah, atau organisasi resmi mana pun.",
     "footerNote": "Informasi bersumber dari catatan publik dan dapat berubah. Selalu konfirmasi detail penting sebelum bepergian.",
     "legal": [
       "Kebijakan Privasi",
@@ -217,7 +217,7 @@ export const content = {
     ],
     "weatherEyebrow": "CUACA HARI INI",
     "weatherTitle": "Prakiraan regional untuk rencana kunjungan",
-    "weatherLead": "Prakiraan Open-Meteo di sekitar pin peta; bukan sensor lokasi atau konfirmasi pembukaan fasilitas. Periksa waktu data dan arahan operator.",
+    "weatherLead": "Periksa prakiraan resmi untuk Kecamatan Pasar Kemis dan konfirmasikan jam buka dengan operator.",
     "storyEyebrow": "CERITA & TEMA",
     "storyTitle": "Mengapa nuansa Belanda? Latar tema dan konteksnya",
     "storyLead": "Nama bertema tidak memindahkan alamatnya dari Pasar Kemis, Indonesia.",
@@ -516,7 +516,7 @@ export const content = {
       "Reference image; existing attribution: Tripadvisor. Photo location and date have not been independently verified; current conditions may differ.",
       "Reference image; existing attribution: Tripadvisor. Photo location and date have not been independently verified; current conditions may differ."
     ],
-    "footer": "This is an independent, non-commercial visitor-information guide. It is not affiliated with Amsterdam Waterpark, government, or any official organisation.",
+    "footer": "This is an independent visitor-information guide. It is not affiliated with Amsterdam Waterpark, government, or any official organisation.",
     "footerNote": "Information is based on public records and can change. Always confirm important details before travelling.",
     "legal": [
       "Privacy Policy",
@@ -532,7 +532,7 @@ export const content = {
     ],
     "weatherEyebrow": "TODAY'S WEATHER",
     "weatherTitle": "Regional forecast for visit planning",
-    "weatherLead": "Open-Meteo forecast near the map pin; not an on-site sensor or confirmation that facilities are open. Check the data time and operator guidance.",
+    "weatherLead": "Check the official forecast for Pasar Kemis Subdistrict and confirm opening hours with the operator.",
     "storyEyebrow": "STORY & THEME",
     "storyTitle": "Why a Dutch theme? The concept and its context",
     "storyLead": "A themed name does not move the address from Pasar Kemis, Indonesia.",

@@ -847,7 +847,7 @@ export const TOPICS: TopicContent[] = [
       {
         heading: "Gunakan prakiraan regional",
         paragraphs: [
-          "Widget cuaca di panduan menampilkan prakiraan Open-Meteo di sekitar pin peta. Ini informasi regional, bukan sensor di kolam atau keputusan operator."
+          "Panduan ini menautkan prakiraan resmi BMKG untuk Kecamatan Pasar Kemis. Ikuti arahan operator tentang kondisi di kolam."
         ]
       },
       {
